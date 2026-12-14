@@ -1,5 +1,4 @@
 import time
-from scripts.pytorch_baseline import predict, tokenizer
 import numpy as np
 
 target_token_lengths = [8, 16, 64, 128, 256, 512]
@@ -7,7 +6,7 @@ target_token_lengths = [8, 16, 64, 128, 256, 512]
 def generate_input(target_tokens):
     return " ".join(["hello"] * (target_tokens - 2))
 
-def benchmark(sentence, runs):
+def benchmark(sentence, runs, predict):
 
     elapsed_times = []
 
@@ -42,26 +41,29 @@ def prediction_statistics(prediction_data):
 
     return formatted_predictions_per_second, formatted_mean, formatted_p50, formatted_p95, formatted_p99
 
-for length in target_token_lengths:
-    sentence = generate_input(length)
+if __name__ == "__main__":
+    from scripts.pytorch_baseline import predict, tokenizer
 
-    token_count = tokenizer(sentence, return_tensors="pt")["input_ids"].shape[-1]
+    for length in target_token_lengths:
+        sentence = generate_input(length)
 
-    assert token_count == length
+        token_count = tokenizer(sentence, return_tensors="pt")["input_ids"].shape[-1]
 
-    print(f"requested token length: {length}")
-    print(f"tokenized token length: {token_count}")
+        assert token_count == length
 
-    warm_up_predictions = benchmark(sentence, 10)
-    normal_predictions = benchmark(sentence, 1000)
+        print(f"requested token length: {length}")
+        print(f"tokenized token length: {token_count}")
 
-    print("#" * 30)
-    print(f"warmup predictions: {len(warm_up_predictions)}")
-    for statistic in prediction_statistics(warm_up_predictions):
-        print(statistic)
+        warm_up_predictions = benchmark(sentence, 10, predict)
+        normal_predictions = benchmark(sentence, 1000, predict)
 
-    print("#" * 30)
-    print(f"normal predictions: {len(normal_predictions)}")
-    for statistic in prediction_statistics(normal_predictions):
-        print(statistic)
-    print("#" * 30)
+        print("#" * 30)
+        print(f"warmup predictions: {len(warm_up_predictions)}")
+        for statistic in prediction_statistics(warm_up_predictions):
+            print(statistic)
+
+        print("#" * 30)
+        print(f"normal predictions: {len(normal_predictions)}")
+        for statistic in prediction_statistics(normal_predictions):
+            print(statistic)
+        print("#" * 30)
