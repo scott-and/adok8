@@ -1,3 +1,5 @@
+from time import process_time_ns
+
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -21,10 +23,6 @@ def predict(text):
         return_tensors="pt",
     )
 
-    # print("input_ids shape:", inputs["input_ids"].shape, "\ndata type:", inputs["input_ids"].dtype)
-    # print("attention_mask shape:", inputs["attention_mask"].shape, "\ndata type:", inputs["attention_mask"].dtype)
-    # print("attention_mask values:\n", inputs["attention_mask"])
-
     ########################################################################################################################
     # block 3: run forward pass without gradient tracking (not needed for inference)
     ########################################################################################################################
@@ -33,25 +31,33 @@ def predict(text):
         outputs = model(**inputs)  # passes tokenized input to model;
         # must match unless model is fine-tuned on new data w/ no vocabulary change.
         logits = outputs.logits
-
-    # print("logits shape:", logits.shape, "\ndata type:", logits.dtype)
-    # print("raw logits:\n", logits)
-
     ########################################################################################################################
     # block 4: convert raw logits into softmax probabilities and human-readable labels
     ########################################################################################################################
-    probability = torch.softmax(logits, dim=-1)  # dim -1 to take last dimension; would work for 1D or 3D tensors too
-    prediction_id = torch.argmax(probability, dim=-1).item()  # return winning class index (0 or 1)
+    probability = torch.softmax(logits, dim=-1)
+    confidences, prediction_ids = torch.max(probability, dim=-1)
 
-    confidence = probability[0, prediction_id].item()
-    prediction_label = ""
+    prediction_labels = []
 
-    if prediction_id == 1:
-        prediction_label = "Positive"
-    else:
-        prediction_label = "Negative"
+    for prediction in prediction_ids:
+        if prediction == 1:
+            prediction_labels.append("Positive")
+        else:
+            prediction_labels.append("Negative")
 
-    return prediction_label, confidence, text
+    if isinstance(text, str):
+        return prediction_labels[0], confidences[0].item(), text
+
+    if isinstance(text, list):
+        return prediction_labels, confidences.tolist(), text
 
 if __name__ == "__main__":
-    print(predict("I saw that movie."))
+    print(predict([
+        "I love this movie.",
+        "I absolutely hated this movie.",
+        "The acting was phenomenal."
+    ]))
+
+    print("\n")
+
+    print(predict("The moon, so gentle, isn't it?"))
