@@ -26,10 +26,11 @@ def get_process_memory():
 if __name__ == "__main__":
     before_model_load_memory = get_process_memory()
 
-    predictions = 1000
-    polling_period = 100
+    predictions = 100
+    polling_period = 10
+    batch_sizes = [1, 8, 32]
 
-    def profile_memory(sentence, predictions_, polling_period_):
+    def profile_memory(batch, predictions_, polling_period_):
         stop_event = threading.Event()
         monitor = threading.Thread(target=monitor_memory, args=(stop_event,))
 
@@ -40,7 +41,7 @@ if __name__ == "__main__":
         try:
             for i in range(1, predictions_ + 1):
 
-                predict(sentence)
+                predict(batch)
 
                 if i == 1:
                     after_first_inference_memory = get_process_memory()
@@ -60,5 +61,10 @@ if __name__ == "__main__":
     for length in target_token_lengths:
         print(f"\ntoken length: {length}")
         sentence = generate_input(length)
-        memory_statistics = profile_memory(sentence, predictions, polling_period)
-        print(memory_statistics)
+
+        for size in batch_sizes:
+            batch = [sentence] * size
+            print(f"\nbatch size: {size}")
+
+            memory_statistics = profile_memory(batch, predictions, polling_period)
+            print(memory_statistics)
