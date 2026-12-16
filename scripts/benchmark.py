@@ -47,7 +47,7 @@ def prediction_statistics(prediction_data, batch_size):
     return formatted_predictions_per_second, formatted_amortized_time_per_sentence, formatted_mean, formatted_p50, formatted_p95, formatted_p99
 
 if __name__ == "__main__":
-    from scripts.pytorch_baseline import predict, tokenizer
+    from scripts.onnx_baseline import predict, tokenizer
 
     for length in target_token_lengths:
         sentence = generate_input(length)

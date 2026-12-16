@@ -223,3 +223,7 @@ __marimo__/
 *.tfstate.backup
 *.tfvars
 .terraform.lock.hcl
+
+# ONNX
+*.onnx
+*.onnx.data

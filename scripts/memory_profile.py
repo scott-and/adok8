@@ -55,7 +55,7 @@ if __name__ == "__main__":
             stop_event.set()
             monitor.join()
 
-    from scripts.pytorch_baseline import predict
+    from scripts.onnx_baseline import predict
     after_model_load_memory = get_process_memory()
 
     for length in target_token_lengths:
