@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 MODEL_ID = "distilbert-base-uncased-finetuned-sst-2-english"
-ONNX_PATH = str(Path(__file__).with_name("distilbert_fp32.onnx"))
+# verify the path below; manually updated to assess quantization
+ONNX_PATH = str(Path(__file__).with_name("distilbert_int8.onnx"))
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
@@ -54,3 +55,11 @@ def predict(text):
 
     if isinstance(text, list):
         return prediction_labels, confidences.tolist(), text
+
+# added for quantization testing; will not affect other scripts
+if __name__ == "__main__":
+    print(predict([
+        "I love this movie.",
+        "I absolutely hated this movie.",
+        "The acting was phenomenal."
+    ]))
